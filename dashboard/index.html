@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="dot"></span>TOKEN RADAR</div>
+  <p class="tag">Every protocol that records no token, ranked by what its launch would be worth — and how to farm it.</p>
+  <p class="meta" id="meta">Loading the snapshot…</p>
+</header>
+
+<section class="controls" aria-label="Filter and sort the board">
+  <label>Search <input id="q" type="search" placeholder="name or slug…" autocomplete="off"></label>
+  <label>Category <select id="cat"><option value="">All categories</option></select></label>
+  <label>Chain <select id="chain"><option value="">All chains</option></select></label>
+  <label>Sort <select id="sort">
+    <option value="value">Implied value ↓</option>
+    <option value="tvl">TVL ↓</option>
+    <option value="growth">7-day growth ↓</option>
+    <option value="new">Newest listing first</option>
+  </select></label>
+  <label class="check"><input id="watch" type="checkbox"> Watchlist only</label>
+  <span class="count" id="count"></span>
+</section>
+
+<main>
+  <table id="board">
+    <thead><tr>
+      <th class="num">#</th><th>Protocol</th><th>Category</th><th>Chains</th>
+      <th class="num">TVL</th><th class="num">7d</th><th class="num">Age</th>
+      <th class="num">Implied value</th><th></th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p class="empty" id="empty" hidden>No protocol matches this filter.</p>
+
+  <section class="launched" id="launched">
+    <h2>Already launched — not farmable for a launch</h2>
+    <p>These protocols' tokens already trade, so they are not ranked. They sit here as the reference set, by TVL.</p>
+    <ul id="launched-list"></ul>
+  </section>
+
+  <section class="method" id="method">
+    <h2>How the value is worked out</h2>
+    <p id="model-text"></p>
+    <p>“Records no token” means DefiLlama's record carries no token for the protocol — not proof that it has none. A watchlist protocol is one at or above the $50,000,000 floor that records no token and is not a wrapped, staked or bridged product of one that trades. Implied values are this radar's own claim, never a promise of a launch or a price.</p>
+  </section>
+</main>
+
+<dialog id="detail" aria-label="Protocol detail">
+  <form method="dialog"><button class="close" aria-label="Close">✕</button></form>
+  <div id="detail-body"></div>
+</dialog>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
