@@ -3,15 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Token Radar — pre-token protocols ranked by implied value</title>
+<title>Token Radar — every pre-token protocol, priced three ways</title>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
 <header class="top">
   <div class="brand"><span class="dot"></span>TOKEN RADAR</div>
-  <p class="tag">Every protocol that records no token, ranked by what its launch would be worth — and how to farm it.</p>
+  <p class="tag">Every protocol that records no token, priced by an ensemble fitted on the snapshot’s own launched tokens — receipts, risks, and farm $/hour included.</p>
   <p class="meta" id="meta">Loading the snapshot…</p>
+  <div class="accounting" id="accounting" aria-label="Snapshot accounting"></div>
 </header>
+
+<section class="modelcard" aria-label="Model validation">
+  <div class="modelcard-text">
+    <h2>How the price is worked out — and how wrong it usually is</h2>
+    <p id="model-text"></p>
+    <p class="fine" id="scores-note"></p>
+  </div>
+  <table class="scores" id="scores">
+    <thead><tr><th>Model</th><th class="num">Weight</th><th class="num">Typical miss</th><th class="num">Rank corr.</th><th class="num">AUC ≥$100M</th></tr></thead>
+    <tbody id="scores-body"></tbody>
+  </table>
+</section>
 
 <section class="controls" aria-label="Filter and sort the board">
   <label>Search <input id="q" type="search" placeholder="name or slug…" autocomplete="off"></label>
@@ -19,11 +32,14 @@
   <label>Chain <select id="chain"><option value="">All chains</option></select></label>
   <label>Sort <select id="sort">
     <option value="value">Implied value ↓</option>
+    <option value="perhour">Farm $/hour ↓</option>
     <option value="tvl">TVL ↓</option>
     <option value="growth">7-day growth ↓</option>
+    <option value="spread">Models agree most</option>
     <option value="new">Newest listing first</option>
   </select></label>
   <label class="check"><input id="watch" type="checkbox"> Watchlist only</label>
+  <label class="check"><input id="clean" type="checkbox"> No risk flags</label>
   <span class="count" id="count"></span>
 </section>
 
@@ -32,24 +48,42 @@
     <thead><tr>
       <th class="num">#</th><th>Protocol</th><th>Category</th><th>Chains</th>
       <th class="num">TVL</th><th class="num">7d</th><th class="num">Age</th>
-      <th class="num">Implied value</th><th></th>
+      <th class="num">Implied value</th><th class="num">Spread</th><th class="num">Farm $/hr</th>
+      <th>Flags</th><th></th>
     </tr></thead>
     <tbody id="rows"></tbody>
   </table>
   <p class="empty" id="empty" hidden>No protocol matches this filter.</p>
 
-  <section class="launched" id="launched">
-    <h2>Already launched — not farmable for a launch</h2>
-    <p>These protocols' tokens already trade, so they are not ranked. They sit here as the reference set, by TVL.</p>
+  <section class="panel" id="excluded-panel">
+    <h2>Accounted for, not ranked</h2>
+    <p id="excluded-note"></p>
+    <details>
+      <summary id="excluded-summary">Show every excluded protocol and its reason</summary>
+      <table class="mini">
+        <thead><tr><th>Protocol</th><th>Category</th><th class="num">TVL</th><th>Why it is not ranked</th></tr></thead>
+        <tbody id="excluded-rows"></tbody>
+      </table>
+    </details>
+  </section>
+
+  <section class="panel" id="launched">
+    <h2>Already launched — the reference set</h2>
+    <p>These protocols’ tokens already trade, so they are not ranked. The ensemble is fitted and cross-validated on the ones with a recorded market cap; the largest sit here by TVL.</p>
     <ul id="launched-list"></ul>
   </section>
 
-  <section class="method" id="method">
-    <h2>How the value is worked out</h2>
-    <p id="model-text"></p>
-    <p>“Records no token” means DefiLlama's record carries no token for the protocol — not proof that it has none. A watchlist protocol is one at or above the $50,000,000 floor that records no token and is not a wrapped, staked or bridged product of one that trades. Implied values are this radar's own claim, never a promise of a launch or a price.</p>
+  <section class="panel" id="method">
+    <h2>Reading this board honestly</h2>
+    <p>“Records no token” means DefiLlama’s record carries no token for the protocol — not proof that it has none. A watchlist protocol is one at or above the $50,000,000 floor that records no token and is not a wrapped, staked or bridged product of one that trades. The spread column is the widest gap between the three sub-models: near 1× they agree, past 4× the implied value is a wide range wearing a point estimate’s clothes. Farm $/hour assumes a launch airdrops 5% of the implied value pro-rata across all TVL over an eight-week campaign; most launches pay nothing at all. Implied values are this radar’s own claim, never a promise of a launch or a price.</p>
   </section>
 </main>
+
+<div class="tray" id="tray" hidden>
+  <div class="tray-head"><b>Compare</b> <span id="tray-count"></span>
+    <button type="button" id="tray-clear">Clear</button></div>
+  <div id="tray-body"></div>
+</div>
 
 <dialog id="detail" aria-label="Protocol detail">
   <form method="dialog"><button class="close" aria-label="Close">✕</button></form>
